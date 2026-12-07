@@ -37,3 +37,13 @@ class HashTable:
             if k == kunci:
                 return v
         return None
+
+    def delete(self, kunci):
+        idx = self._hash(kunci)
+        daftar = self.bucket[idx]
+        for i in range(len(daftar)):
+            if daftar[i][0] == kunci:
+                daftar.pop(i)
+                self.jumlah -= 1
+                return True
+        return False
