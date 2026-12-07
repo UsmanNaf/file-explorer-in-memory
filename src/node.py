@@ -9,3 +9,6 @@ class Node:
         self.tujuan_link = tujuan_link
         self.isi_folder = None
         self.terhapus = False
+
+    def info(self):
+        return f"[{self.tipe}] {self.path_lengkap} (id={self.id_node}, ukuran={self.ukuran})"
