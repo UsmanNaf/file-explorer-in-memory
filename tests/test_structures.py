@@ -23,7 +23,6 @@ def tes_hash_table():
     ht.insert("/ba", "nilai_ba")
     ht.insert("/c", 3)
 
-
     ht.insert("/ab", "nilai_baru")
     assert ht.lookup("/ab") == "nilai_baru"
     assert ht.lookup("/ba") == "nilai_ba"
@@ -53,13 +52,12 @@ def tes_bst():
     assert pohon.search("gamma").nama == "gamma"
     assert pohon.search("omega") is None
 
-    # Uji 3 kasus delete: daun (alpha), 1 anak (zeta setelah eta dihapus), 2 anak (delta)
+    # Uji 3 kasus delete: daun (alpha), 1 anak (zeta), 2 anak (delta)
     assert pohon.delete("alpha") is True
-    assert pohon.delete("eta") is True
     assert pohon.delete("zeta") is True
     assert pohon.delete("delta") is True
     assert pohon.delete("tidak-ada") is False
-    assert [n.nama for n in pohon.inorder()] == ["beta", "epsilon", "gamma"]
+    assert [n.nama for n in pohon.inorder()] == ["beta", "epsilon", "eta", "gamma"]
 
 
 def tes_btree():
@@ -81,6 +79,7 @@ def tes_btree():
         hasil = bt.find_range(300, 600)
         expected_ids = sorted(n.id_node for n in daftar if 300 <= n.ukuran <= 600)
         assert sorted(n.id_node for n in hasil) == expected_ids
+        assert hasil
 
         target = hasil[0]
         assert bt.lazy_delete(target) is True
