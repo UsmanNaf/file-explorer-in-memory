@@ -1,9 +1,9 @@
 class Entry:
     def __init__(self, key, value=None, child=None):
-        self.key = key          # Tuple: (ukuran, id_node)
-        self.value = value      # Referensi ke objek Node (diisi hanya pada leaf)
-        self.child = child      # Referensi ke BTreeNode anak (diisi pada internal node)
-        self.deleted = False    # Penanda untuk lazy deletion
+        self.key = key          
+        self.value = value      
+        self.child = child      
+        self.deleted = False    
 
 
 class BTreeNode:
@@ -20,12 +20,12 @@ class BTree:
         self.root = BTreeNode(is_leaf=True)
         self.size = 0
         self.height = 1
-        self.visited_count = 0  # Counter untuk Eksperimen 2 (order 3, 16, 128)
+        self.visited_count = 0  
 
     def reset_visited_count(self):
         self.visited_count = 0
 
-    # --- 1. LOOKUP EXACT KEY ---
+    
     def get(self, key):
         node = self.root
         while not node.is_leaf:
@@ -39,7 +39,7 @@ class BTree:
                 return entry.value
         return None
 
-    # --- 2. INSERT FILE KE GLOBAL INDEX ---
+    
     def insert_file(self, file_node):
         """Helper agar FileExplorer cukup mengirim objek Node."""
         key = (file_node.ukuran, file_node.id_node)
@@ -60,7 +60,7 @@ class BTree:
         self.visited_count += 1
         for entry in node.entries:
             if entry.key == key:
-                # Jika sebelumnya pernah di-lazy delete, aktifkan kembali
+                
                 entry.value = value
                 entry.deleted = False
                 return
@@ -82,7 +82,7 @@ class BTree:
             parent.entries.insert(position + 1, Entry(sibling.entries[0].key, None, sibling))
             node = parent
 
-    # --- 3. RANGE SEARCH (Command: find --size min..max) ---
+    
     def find_range(self, min_size, max_size):
         """Mengembalikan list objek Node dengan ukuran inklusif [min_size, max_size]."""
         hasil = []
@@ -102,17 +102,16 @@ class BTree:
                     if not entry.deleted and not entry.value.terhapus:
                         hasil.append(entry.value)
                 elif file_size > max_size:
-                    # Entries di leaf sudah terurut, bisa langsung berhenti
+                    
                     break
             return
 
-        # Jika internal node: telusuri child yang rentangnya bersinggungan
+       
         for i in range(len(node.entries)):
             lower_bound = node.entries[i].key[0]
-            # Batas atas dari child[i] adalah guide key dari child[i+1] (jika ada)
+            
             upper_bound = node.entries[i + 1].key[0] if i + 1 < len(node.entries) else float('inf')
 
-            # Pangkas (prune) cabang jika seluruh isinya di luar [min_size, max_size]
             if upper_bound < min_size:
                 continue
             if lower_bound > max_size:
@@ -120,7 +119,6 @@ class BTree:
 
             self._find_range(node.entries[i].child, min_size, max_size, hasil)
 
-    # --- 4. LAZY DELETION (Command: rm) ---
     def lazy_delete(self, file_node):
         """Menandai entry sebagai terhapus tanpa mengubah struktur pohon."""
         key = (file_node.ukuran, file_node.id_node)
@@ -135,7 +133,6 @@ class BTree:
                 return True
         return False
 
-    # --- HELPER METHODS ---
     def _child_index(self, node, key):
         i = 0
         while i + 1 < len(node.entries) and node.entries[i + 1].key <= key:
