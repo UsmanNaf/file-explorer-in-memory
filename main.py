@@ -57,7 +57,7 @@ def tampilkan_bantuan():
 
 def main():
     order = baca_order(sys.argv)
-    root = Node(0, "/", "/", "folder")
+    root = Node(0, "/", "/", "FOLDER")
     riwayat = []
     print(f"Virtual File Explorer siap (order={order}). Ketik 'help' untuk bantuan.")
 
@@ -129,6 +129,8 @@ def main():
                 rentang = pecah_rentang(kata[2])
                 if rentang is None:
                     print("Format: find --size <min>..<max>")
+                elif rentang[0] < 0 or rentang[1] < 0:
+                    print("Ukuran tidak boleh negatif")
                 elif rentang[0] > rentang[1]:
                     print("Batas minimum tidak boleh lebih besar dari maksimum")
                 else:
