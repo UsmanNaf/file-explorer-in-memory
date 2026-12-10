@@ -1,7 +1,5 @@
 class DirectedGraph:
     def __init__(self):
-        # Menggunakan list bersarang (bukan dict/map) sesuai aturan studi kasus
-        # Indeks luar merepresentasikan id_node asal
         self.adjacent = []
         self.nodes = []
 
@@ -23,7 +21,6 @@ class DirectedGraph:
         self.add_node(start_node)
         self.add_node(end_node)
 
-        # Cegah duplikasi edge yang persis sama
         for target, tipe in self.adjacent[start_node.id_node]:
             if target.id_node == end_node.id_node and tipe == edge_type:
                 return
@@ -60,7 +57,6 @@ class DirectedGraph:
         if current_node.id_node >= len(self.adjacent):
             return
 
-        # Ambil semua edge CONTAINS dan urutkan berdasarkan nama agar tampilan rapi
         children_edges = [
             (target, tipe)
             for target, tipe in self.adjacent[current_node.id_node]
@@ -85,13 +81,11 @@ class DirectedGraph:
             elif child.tipe == "SYMLINK":
                 target_node = self._get_symlink_target(child)
 
-                # Cek apakah target symlink sudah dihapus (broken link)
                 if target_node is None or target_node.terhapus:
                     hasil.append(f"{prefix}{connector}{child.nama} -> {child.tujuan_link} [BROKEN LINK]")
                 elif not follow_links:
                     hasil.append(f"{prefix}{connector}{child.nama} -> {child.tujuan_link}")
                 else:
-                    # Mode --follow-links aktif: cek cycle di jalur saat ini
                     if target_node.id_node in path_visited:
                         hasil.append(f"{prefix}{connector}{child.nama} -> {child.tujuan_link} [CYCLE DETECTED]")
                     else:
