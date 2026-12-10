@@ -1,5 +1,7 @@
 class HashTable:
     def __init__(self, kapasitas=16):
+        if kapasitas < 1:
+            raise ValueError("Kapasitas minimal 1")
         self.kapasitas = kapasitas
         self.jumlah = 0
         self.bucket = [[] for _ in range(kapasitas)]
