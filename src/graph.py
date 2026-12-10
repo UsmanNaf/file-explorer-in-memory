@@ -48,7 +48,11 @@ class DirectedGraph:
         Menghasilkan daftar baris string untuk command 'tree' dan 'tree --follow-links'.
         Menggunakan DFS dengan path_visited (backtracking) untuk mencegah infinite loop.
         """
-        hasil = [f"{start_node.nama}/" if start_node.tipe == "FOLDER" else start_node.nama]
+        if start_node.tipe == "FOLDER":
+            label_awal = "/" if start_node.nama == "/" else f"{start_node.nama}/"
+        else:
+            label_awal = start_node.nama
+        hasil = [label_awal]
         path_visited = [start_node.id_node]
         self._dfs_tree(start_node, "", follow_links, path_visited, hasil)
         return hasil
@@ -102,4 +106,4 @@ class DirectedGraph:
         for target, tipe in self.adjacent[link_node.id_node]:
             if tipe == "SYMLINK":
                 return target
-        return None
+        return None         
