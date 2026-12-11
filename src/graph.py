@@ -16,7 +16,7 @@ class DirectedGraph:
     def add_edge(self, start_node, end_node, edge_type):
         """
         Menambahkan directed edge dari start_node ke end_node.
-        edge_type: 'CONTAINS' (parent -> child) atau 'SYMLINK' (link -> target)
+        edge_type: 'CONTAINS' (parent -> child) atau 'SYMLINK' (link -> target) .
         """
         self.add_node(start_node)
         self.add_node(end_node)
