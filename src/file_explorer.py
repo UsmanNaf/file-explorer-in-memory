@@ -1,5 +1,3 @@
-src/file_explorer.py
-
 from src.node import Node
 from src.bst import BST
 from src.btree import BTree

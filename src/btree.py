@@ -1,9 +1,9 @@
 class Entry:
     def __init__(self, key, value=None, child=None):
-        self.key = key          
-        self.value = value      
-        self.child = child      
-        self.deleted = False    
+        self.key = key
+        self.value = value
+        self.child = child
+        self.deleted = False
 
 
 class BTreeNode:
@@ -20,12 +20,11 @@ class BTree:
         self.root = BTreeNode(is_leaf=True)
         self.size = 0
         self.height = 1
-        self.visited_count = 0  
+        self.visited_count = 0
 
     def reset_visited_count(self):
         self.visited_count = 0
 
-    
     def get(self, key):
         node = self.root
         while not node.is_leaf:
@@ -39,7 +38,6 @@ class BTree:
                 return entry.value
         return None
 
-    
     def insert_file(self, file_node):
         """Helper agar FileExplorer cukup mengirim objek Node."""
         key = (file_node.ukuran, file_node.id_node)
@@ -60,7 +58,6 @@ class BTree:
         self.visited_count += 1
         for entry in node.entries:
             if entry.key == key:
-                
                 entry.value = value
                 entry.deleted = False
                 return
@@ -68,7 +65,7 @@ class BTree:
         node.entries.insert(self._insertion_point(node, key), Entry(key, value, None))
         self.size += 1
 
-        while len(node.entries) == self.order:
+        while len(node.entries) > self.order:
             sibling = self._split(node)
             if not path:
                 self.root = BTreeNode(False, [
@@ -82,7 +79,6 @@ class BTree:
             parent.entries.insert(position + 1, Entry(sibling.entries[0].key, None, sibling))
             node = parent
 
-    
     def find_range(self, min_size, max_size):
         """Mengembalikan list objek Node dengan ukuran inklusif [min_size, max_size]."""
         hasil = []
@@ -102,15 +98,12 @@ class BTree:
                     if not entry.deleted and not entry.value.terhapus:
                         hasil.append(entry.value)
                 elif file_size > max_size:
-                    
                     break
             return
 
-       
         for i in range(len(node.entries)):
             lower_bound = node.entries[i].key[0]
-            
-            upper_bound = node.entries[i + 1].key[0] if i + 1 < len(node.entries) else float('inf')
+            upper_bound = node.entries[i + 1].key[0] if i + 1 < len(node.entries) else float("inf")
 
             if upper_bound < min_size:
                 continue
@@ -146,7 +139,7 @@ class BTree:
         return i
 
     def _split(self, node):
-        mid = self.order // 2
+        mid = len(node.entries) // 2
         sibling = BTreeNode(node.is_leaf, node.entries[mid:])
         node.entries = node.entries[:mid]
         return sibling
