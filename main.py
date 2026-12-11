@@ -1,6 +1,6 @@
 import sys
 from difflib import get_close_matches
-from src import Node
+from src import FileExplorer
 
 DAFTAR_PERINTAH = [
     "mkdir", "touch", "cd", "ls", "stat", "ln",
@@ -48,7 +48,7 @@ def tampilkan_bantuan():
         "ln <target> <nama>       Buat symlink",
         "tree [--follow-links]    Tampilkan pohon folder",
         "find --size <min>..<max> Cari file berdasarkan rentang ukuran",
-        "rm <nama>                Hapus file atau symlink",
+        "rm <nama>                Hapus file, symlink, atau folder",
         "pwd / history / help     Folder aktif, riwayat perintah, bantuan",
         "exit                     Keluar",
     ]
@@ -57,13 +57,13 @@ def tampilkan_bantuan():
 
 def main():
     order = baca_order(sys.argv)
-    root = Node(0, "/", "/", "folder")
+    explorer = FileExplorer(btree_order=order)
     riwayat = []
     print(f"Virtual File Explorer siap (order={order}). Ketik 'help' untuk bantuan.")
 
     while True:
         try:
-            baris = input(f"{root.path_lengkap}> ").strip()
+            baris = input(f"{explorer.cwd.path_lengkap}> ").strip()
         except (EOFError, KeyboardInterrupt):
             break
         if not baris:
@@ -73,75 +73,108 @@ def main():
         kata = baris.split()
         cmd = kata[0]
 
-        if cmd == "exit":
-            break
-        elif cmd == "help":
-            tampilkan_bantuan()
-        elif cmd == "pwd":
-            print(root.path_lengkap)
-        elif cmd == "history":
-            for i, item in enumerate(riwayat, start=1):
-                print(f"{i}. {item}")
-        elif cmd == "mkdir":
-            if len(kata) < 2:
-                print("Format: mkdir <nama>")
-            else:
-                print(f"mkdir {kata[1]}")
-        elif cmd == "cd":
-            if len(kata) < 2:
-                print("Format: cd <path>")
-            else:
-                print(f"cd {kata[1]}")
-        elif cmd == "ls":
-            print("ls")
-        elif cmd == "stat":
-            if len(kata) < 2:
-                print("Format: stat <path>")
-            else:
-                print(f"stat {kata[1]}")
-        elif cmd == "rm":
-            if len(kata) < 2:
-                print("Format: rm <nama>")
-            else:
-                print(f"rm {kata[1]}")
-        elif cmd == "touch":
-            if len(kata) >= 4 and kata[2] == "--size":
-                try:
-                    ukuran = int(kata[3])
-                    if ukuran < 0:
-                        print("Ukuran tidak boleh negatif")
-                    else:
-                        print(f"touch {kata[1]} ukuran={ukuran}")
-                except ValueError:
-                    print("Ukuran harus berupa angka")
-            else:
-                print("Format: touch <nama> --size <n>")
-        elif cmd == "ln":
-            if len(kata) < 3:
-                print("Format: ln <target> <nama>")
-            else:
-                print(f"ln {kata[1]} -> {kata[2]}")
-        elif cmd == "tree":
-            ikuti_link = "--follow-links" in kata
-            print(f"tree follow_links={ikuti_link}")
-        elif cmd == "find":
-            if len(kata) >= 3 and kata[1] == "--size":
-                rentang = pecah_rentang(kata[2])
-                if rentang is None:
-                    print("Format: find --size <min>..<max>")
-                elif rentang[0] > rentang[1]:
-                    print("Batas minimum tidak boleh lebih besar dari maksimum")
+        try:
+            if cmd == "exit":
+                break
+            elif cmd == "help":
+                tampilkan_bantuan()
+            elif cmd == "pwd":
+                print(explorer.cwd.path_lengkap)
+            elif cmd == "history":
+                for i, item in enumerate(riwayat, start=1):
+                    print(f"{i}. {item}")
+            elif cmd == "mkdir":
+                if len(kata) != 2:
+                    print("Format: mkdir <nama>")
                 else:
-                    print(f"find {rentang[0]}..{rentang[1]}")
+                    node = explorer.mkdir(kata[1])
+                    print(f"Folder dibuat: {node.path_lengkap}")
+            elif cmd == "cd":
+                if len(kata) != 2:
+                    print("Format: cd <path>")
+                else:
+                    explorer.cd(kata[1])
+            elif cmd == "ls":
+                if len(kata) != 1:
+                    print("Format: ls")
+                else:
+                    isi = explorer.ls()
+                    if not isi:
+                        print("(kosong)")
+                    else:
+                        for item in isi:
+                            if item.tipe == "FOLDER":
+                                print(f"{item.nama}/")
+                            elif item.tipe == "FILE":
+                                print(f"{item.nama} ({item.ukuran} B)")
+                            else:
+                                print(f"{item.nama} -> {item.tujuan_link}")
+            elif cmd == "stat":
+                if len(kata) != 2:
+                    print("Format: stat <path>")
+                else:
+                    node, broken = explorer.stat(kata[1])
+                    print(node.info())
+                    if node.induk is not None:
+                        print(f"  induk : {node.induk.path_lengkap}")
+                    if node.tipe == "SYMLINK":
+                        status = " [BROKEN LINK]" if broken else ""
+                        print(f"  target: {node.tujuan_link}{status}")
+            elif cmd == "rm":
+                if len(kata) != 2:
+                    print("Format: rm <nama>")
+                else:
+                    node = explorer.rm(kata[1])
+                    print(f"Dihapus: {node.path_lengkap}")
+            elif cmd == "touch":
+                if len(kata) == 4 and kata[2] == "--size":
+                    try:
+                        ukuran = int(kata[3])
+                    except ValueError:
+                        print("Ukuran harus berupa angka")
+                    else:
+                        node = explorer.touch(kata[1], ukuran)
+                        print(f"File dibuat: {node.path_lengkap} ({node.ukuran} B)")
+                else:
+                    print("Format: touch <nama> --size <n>")
+            elif cmd == "ln":
+                if len(kata) != 3:
+                    print("Format: ln <target> <nama>")
+                else:
+                    node = explorer.ln(kata[1], kata[2])
+                    print(f"Symlink dibuat: {node.path_lengkap} -> {node.tujuan_link}")
+            elif cmd == "tree":
+                if len(kata) == 1:
+                    for baris_tree in explorer.tree(follow_links=False):
+                        print(baris_tree)
+                elif len(kata) == 2 and kata[1] == "--follow-links":
+                    for baris_tree in explorer.tree(follow_links=True):
+                        print(baris_tree)
+                else:
+                    print("Format: tree [--follow-links]")
+            elif cmd == "find":
+                if len(kata) == 3 and kata[1] == "--size":
+                    rentang = pecah_rentang(kata[2])
+                    if rentang is None:
+                        print("Format: find --size <min>..<max>")
+                    else:
+                        hasil = explorer.find(rentang[0], rentang[1])
+                        if not hasil:
+                            print("Tidak ada file dalam rentang ukuran tersebut")
+                        else:
+                            for berkas in hasil:
+                                print(berkas.info())
+                else:
+                    print("Format: find --size <min>..<max>")
             else:
-                print("Format: find --size <min>..<max>")
-        else:
-            saran = get_close_matches(cmd, DAFTAR_PERINTAH, n=1)
-            if saran:
-                print(f"Perintah tidak dikenal: {cmd}. Maksud kamu '{saran[0]}'?")
-            else:
-                print(f"Perintah tidak dikenal: {cmd}")
+                saran = get_close_matches(cmd, DAFTAR_PERINTAH, n=1)
+                if saran:
+                    print(f"Perintah tidak dikenal: {cmd}. Maksud kamu '{saran[0]}'?")
+                else:
+                    print(f"Perintah tidak dikenal: {cmd}")
+        except ValueError as err:
+            print(err)
 
 
-if __name__ == "__main__":
+if _name_ == "_main_":
     main()
