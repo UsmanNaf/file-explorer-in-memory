@@ -6,7 +6,7 @@ from src.hash_table import HashTable
 
 
 class FileExplorer:
-    def _init_(self, btree_order=3):
+    def __init__(self, btree_order=3):
         self.next_id = 0
         self.hash_table = HashTable()
         self.btree = BTree(order=btree_order)
